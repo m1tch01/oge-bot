@@ -5,13 +5,14 @@ from aiogram.types import (
     Message, CallbackQuery, LabeledPrice, PreCheckoutQuery,
     InlineKeyboardMarkup, InlineKeyboardButton
 )
-from aiogram.filters import CommandStart
+from aiogram.filters import CommandStart, Command
 
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 CHANNEL_ID = int(os.getenv("CHANNEL_ID", "0").strip())
 
 STARS_PRICE = 1
 PRODUCT_TITLE = "VIP-доступ: Сборники задач ОГЭ"
+SUPPORT_USERNAME = "suport_otv_isoge"  # <-- ВПИШИ СЮДА ЮЗЕРНЕЙМ ПОДДЕРЖКИ БЕЗ @
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -23,11 +24,12 @@ async def create_vip_link() -> str:
 @dp.message(CommandStart())
 async def cmd_start(message: Message):
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text=f"⭐ Получить доступ ({STARS_PRICE} ⭐)", callback_data="pay_stars")]
+        [InlineKeyboardButton(text=f"⭐ Получить доступ ({STARS_PRICE} ⭐)", callback_data="pay_stars")],
+        [InlineKeyboardButton(text="💬 Написать в поддержку", url=f"https://t.me{SUPPORT_USERNAME}")]
     ])
     await message.answer(
         "👋 **Привет! Добро пожаловать!**\n\n"
-        "Здесь ты можешь получить доступ в наш **закрытый VIP-канал** со всеми сливами ОГЭ и УС, "
+        "Здесь ты можешь получить доступ в наш **закрытый VIP-канал** со всеми сборниками задач, "
         "выжимками правил и разборами для быстрой подготовки к ОГЭ.\n\n"
         "🔒 Доступ выдается **навсегда**.\n"
         "⚡ Сразу после оплаты бот пришлет твою личную одноразовую ссылку на вход.",
@@ -60,10 +62,23 @@ async def success_stars_payment(message: Message):
             parse_mode="Markdown"
         )
     except Exception as e:
-        print("Invite link error:", e)
+        kb = InlineKeyboardMarkup(inline_keyboard=[
+            [InlineKeyboardButton(text="💬 Написать в поддержку", url=f"https://t.me{SUPPORT_USERNAME}")]
+        ])
         await message.answer(
-            "✅ **Оплата прошла!** Но возникла заминка с выдачей ссылки — напиши администратору канала, сразу добавим вручную."
+            "✅ **Оплата прошла!** Но возникла заминка с выдачей ссылки — нажми кнопку ниже и напиши нам, сразу добавим вручную.",
+            reply_markup=kb,
+            parse_mode="Markdown"
         )
+
+# ВРЕМЕННАЯ КОМАНДА ДЛЯ БЕСПЛАТНОЙ ПРОВЕРКИ (потом удалим!)
+@dp.message(Command("check"))
+async def debug_channel(message: Message):
+    try:
+        link = await create_vip_link()
+        await message.answer(f"✅ ВСЁ РАБОТАЕТ! Вот тестовая ссылка:\n{link}")
+    except Exception as e:
+        await message.answer(f"❌ Текст ошибки:\n{e}\n\nКакой ID сейчас видит бот: {CHANNEL_ID}")
 
 async def main():
     await dp.start_polling(bot)
