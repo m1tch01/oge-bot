@@ -29,13 +29,20 @@ async def cmd_start(message: Message):
     ])
     await message.answer(
         "👋 **Привет! Добро пожаловать!**\n\n"
-        "Здесь ты можешь получить доступ в наш **закрытый VIP-канал** со всеми сборниками задач, "
+        "Здесь ты можешь получить доступ в наш **закрытый VIP-канал** со всеми сливами ОГЭ и УС, "
         "выжимками правил и разборами для быстрой подготовки к ОГЭ.\n\n"
         "🔒 Доступ выдается **навсегда**.\n"
         "⚡ Сразу после оплаты бот пришлет твою личную одноразовую ссылку на вход.",
         reply_markup=kb,
         parse_mode="Markdown"
     )
+
+@dp.message(Command("support"))
+async def cmd_support(message: Message):
+    kb = InlineKeyboardMarkup(inline_keyboard=[
+        [InlineKeyboardButton(text="💬 Открыть чат с поддержкой", url=f"https://t.me{SUPPORT_USERNAME}")]
+    ])
+    await message.answer("Если возникли вопросы по оплате или материалам, напиши нам:", reply_markup=kb)
 
 @dp.callback_query(F.data == "pay_stars")
 async def send_stars_invoice(call: CallbackQuery):
@@ -61,7 +68,7 @@ async def success_stars_payment(message: Message):
             f"Вот твоя личная одноразовая ссылка в VIP-канал (никому не пересылай, пустит только 1 человека):\n{link}",
             parse_mode="Markdown"
         )
-    except Exception as e:
+    except Exception:
         kb = InlineKeyboardMarkup(inline_keyboard=[
             [InlineKeyboardButton(text="💬 Написать в поддержку", url=f"https://t.me{SUPPORT_USERNAME}")]
         ])
@@ -70,15 +77,6 @@ async def success_stars_payment(message: Message):
             reply_markup=kb,
             parse_mode="Markdown"
         )
-
-# ВРЕМЕННАЯ КОМАНДА ДЛЯ БЕСПЛАТНОЙ ПРОВЕРКИ (потом удалим!)
-@dp.message(Command("check"))
-async def debug_channel(message: Message):
-    try:
-        link = await create_vip_link()
-        await message.answer(f"✅ ВСЁ РАБОТАЕТ! Вот тестовая ссылка:\n{link}")
-    except Exception as e:
-        await message.answer(f"❌ Текст ошибки:\n{e}\n\nКакой ID сейчас видит бот: {CHANNEL_ID}")
 
 async def main():
     await dp.start_polling(bot)
