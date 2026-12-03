@@ -10,9 +10,13 @@ from aiogram.filters import CommandStart, Command
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 CHANNEL_ID = int(os.getenv("CHANNEL_ID", "0").strip())
 
-STARS_PRICE = 1
+STARS_PRICE = 269
 PRODUCT_TITLE = "VIP-доступ: Сборники задач ОГЭ"
-SUPPORT_USERNAME = "suport_otv_isoge"  # <-- ВПИШИ СЮДА ЮЗЕРНЕЙМ ПОДДЕРЖКИ БЕЗ @
+SUPPORT_USERNAME = "suport_otv_isoge"  # <-- ВПИШИ СЮДА АНГЛИЙСКИЙ ЮЗЕРНЕЙМ ПОДДЕРЖКИ
+
+# Автоматически собираем правильную ссылку со слэшем /
+CLEAN_SUPPORT = SUPPORT_USERNAME.strip().rstrip("/").split("/")[-1].lstrip("@")
+SUPPORT_URL = "/".join(["https://t.me", CLEAN_SUPPORT])
 
 bot = Bot(token=BOT_TOKEN)
 dp = Dispatcher()
@@ -25,7 +29,7 @@ async def create_vip_link() -> str:
 async def cmd_start(message: Message):
     kb = InlineKeyboardMarkup(inline_keyboard=[
         [InlineKeyboardButton(text=f"⭐ Получить доступ ({STARS_PRICE} ⭐)", callback_data="pay_stars")],
-        [InlineKeyboardButton(text="💬 Написать в поддержку", url=f"https://t.me{SUPPORT_USERNAME}")]
+        [InlineKeyboardButton(text="💬 Написать в поддержку", url=SUPPORT_URL)]
     ])
     await message.answer(
         "👋 **Привет! Добро пожаловать!**\n\n"
@@ -40,7 +44,7 @@ async def cmd_start(message: Message):
 @dp.message(Command("support"))
 async def cmd_support(message: Message):
     kb = InlineKeyboardMarkup(inline_keyboard=[
-        [InlineKeyboardButton(text="💬 Открыть чат с поддержкой", url=f"https://t.me{SUPPORT_USERNAME}")]
+        [InlineKeyboardButton(text="💬 Открыть чат с поддержкой", url=SUPPORT_URL)]
     ])
     await message.answer("Если возникли вопросы по оплате или материалам, напиши нам:", reply_markup=kb)
 
@@ -70,7 +74,7 @@ async def success_stars_payment(message: Message):
         )
     except Exception:
         kb = InlineKeyboardMarkup(inline_keyboard=[
-            [InlineKeyboardButton(text="💬 Написать в поддержку", url=f"https://t.me{SUPPORT_USERNAME}")]
+            [InlineKeyboardButton(text="💬 Написать в поддержку", url=SUPPORT_URL)]
         ])
         await message.answer(
             "✅ **Оплата прошла!** Но возникла заминка с выдачей ссылки — нажми кнопку ниже и напиши нам, сразу добавим вручную.",
