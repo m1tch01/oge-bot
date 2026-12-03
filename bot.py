@@ -10,7 +10,7 @@ from aiogram.filters import CommandStart
 BOT_TOKEN = os.getenv("BOT_TOKEN", "").strip()
 CHANNEL_ID = int(os.getenv("CHANNEL_ID", "0").strip())
 
-STARS_PRICE = 269
+STARS_PRICE = 1
 PRODUCT_TITLE = "VIP-доступ: Сборники задач ОГЭ"
 
 bot = Bot(token=BOT_TOKEN)
